@@ -17,7 +17,7 @@
 
   <style>
     html, body { margin: 0; overflow: hidden; font-family: Arial, sans-serif; }
-    a-scene { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+    a-scene { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; overflow: hidden; }
     video { z-index: -1 !important; }
     .a-canvas { z-index: 1 !important; background: transparent !important; }
     /* Barra inferior: z-index muy alto para que AR.js (video y canvas) no la tape */
@@ -51,7 +51,7 @@
 
     <!-- Tarjeta B: marcador Kanji -> esfera roja -->
     <a-marker id="mB" type="pattern" url="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/data/data/patt.kanji">
-      <a-sphere class="figura" position="0 0.5 0" radius="2"
+      <a-sphere class="figura" position="0 0.5 0" radius="0.5"
                 color="#ff1e1e" scale="1 1 1"></a-sphere>
     </a-marker>
 
@@ -67,7 +67,7 @@
 
   <!-- Barra de interfaz, después de la escena y con z-index máximo -->
   <div id="panel">
-    <span id="nombre">Grupo: 4</span>
+    <span id="nombre">Grupo: 04</span>
     <button id="btn">Cambiar tamaño</button>
     <span id="estado">Normal</span>
   </div>
@@ -88,6 +88,25 @@
 
       document.getElementById('estado').textContent = ampliado ? 'Ampliado' : 'Normal';
     });
+  </script>
+
+  <script>
+    // Corrige la deformación: el lienzo 3D debe tener la misma forma y posición que el video.
+    function ajustarLienzo() {
+      var v = document.querySelector('video');
+      var c = document.querySelector('canvas.a-canvas');
+      if (!v || !c) return;
+      var r = v.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return;
+      c.style.setProperty('position', 'absolute', 'important');
+      c.style.setProperty('width', r.width + 'px', 'important');
+      c.style.setProperty('height', r.height + 'px', 'important');
+      c.style.setProperty('left', r.left + 'px', 'important');
+      c.style.setProperty('top', r.top + 'px', 'important');
+    }
+    setInterval(ajustarLienzo, 300);
+    window.addEventListener('resize', ajustarLienzo);
+    window.addEventListener('orientationchange', ajustarLienzo);
   </script>
 </body>
 </html>
